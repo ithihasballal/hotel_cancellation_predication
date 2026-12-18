@@ -1,0 +1,4 @@
+Model,Threshold,Train ROC-AUC,CV ROC-AUC,Test ROC-AUC,Test Accuracy,Test Precision,Test Recall,Train F1,Test F1
+Simple Logistic Regression,0.2,0.646,0.6332,0.6178,0.4481,0.3812,0.9618,0.4596,0.546
+Logistic Regression,0.17,0.8329,0.788,0.8093,0.6761,0.5182,0.8718,0.5762,0.6501
+Logistic Regression (tuned),0.16,0.8314,0.7902,0.8096,0.6615,0.5054,0.894,0.5663,0.6458
