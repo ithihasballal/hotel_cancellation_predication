@@ -1,0 +1,4 @@
+Scenario,False alarm cost,Threshold,Caught cancellations,False alarms,Precision,Test cost
+Reminder email / ask to confirm,0.2,0.09,7306 of 7541 (97%),7895,0.481,1814
+Balanced (equal costs),1.0,0.36,4224 of 7541 (56%),1834,0.697,5151
+Overbooking the room,2.0,0.6,2823 of 7541 (37%),1087,0.722,6892

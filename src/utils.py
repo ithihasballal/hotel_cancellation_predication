@@ -1,7 +1,3 @@
-# utils.py
-# Common functions used by all classification models:
-# load data, build the pipeline, tune, evaluate, choose threshold, save, compare.
-
 import os
 import joblib
 import numpy as np
@@ -29,13 +25,8 @@ os.makedirs(RESULT_FOLDER, exist_ok=True)
 
 sns.set_style("whitegrid")
 
-# results of every model are added here (used for the comparison table)
 results = []
 
-# Cross validation that respects time:
-# fold 1: train on oldest 1/6 -> validate on next 1/6
-# fold 5: train on oldest 5/6 -> validate on newest 1/6
-# The model never learns from bookings that are newer than the ones it is tested on.
 CV = TimeSeriesSplit(n_splits=5)
 
 
@@ -61,11 +52,6 @@ def file_name(name):
     return name.lower().replace(" ", "_").replace("(", "").replace(")", "")
 
 
-# ------------------------------------------------------------
-# Tuning (GridSearchCV / RandomizedSearchCV with time-based CV)
-# Scoring = ROC-AUC: it checks how well the model RANKS bookings by
-# cancellation risk, without choosing a threshold.
-# ------------------------------------------------------------
 def tune_model(name, model, param_grid, X_train, y_train):
     grid = GridSearchCV(model, param_grid, cv=CV, scoring="roc_auc", n_jobs=-1)
     grid.fit(X_train, y_train)
@@ -93,14 +79,6 @@ def cv_auc(model, X_train, y_train):
     print("5-fold time CV ROC-AUC: {:.4f} (+/- {:.4f})".format(scores.mean(), scores.std()))
     return scores.mean()
 
-
-# ------------------------------------------------------------
-# Threshold
-# predict_proba gives a probability. By default "cancelled" if probability >= 0.5.
-# 0.5 is not always the best cut-off, so we choose the threshold with the best F1
-# on a VALIDATION part of the training data (the newest 20% of train).
-# The test data is NOT used to choose the threshold.
-# ------------------------------------------------------------
 def find_best_threshold(model, X_train, y_train):
     cut = int(len(X_train) * 0.8)
     temp_model = clone(model)
@@ -137,21 +115,6 @@ def plot_threshold(name, model, X_test, y_test, best_threshold):
     plt.savefig(os.path.join(PLOT_FOLDER, file_name(name) + "_threshold.png"))
     plt.close()
 
-
-# ------------------------------------------------------------
-# Evaluation
-# ------------------------------------------------------------
-# Confusion matrix:
-#                     predicted 0         predicted 1
-#   actual 0     TN (guest came, ok)   FP (false alarm)
-#   actual 1     FN (missed cancel)    TP (caught cancel)
-#
-# accuracy  = (TP + TN) / all                -> % correct overall
-# precision = TP / (TP + FP)                 -> of the bookings we flagged, % really cancelled
-# recall    = TP / (TP + FN)                 -> of the real cancellations, % we caught
-# F1        = 2 * P * R / (P + R)            -> balance of precision and recall
-# ROC-AUC   = chance that a random cancelled booking gets a higher score than a
-#             random non-cancelled one (0.5 = guessing, 1.0 = perfect)
 def get_metrics(y_true, proba, threshold):
     pred = (proba >= threshold).astype(int)
     return {
@@ -229,15 +192,13 @@ def plot_confusion_and_roc(name, y_test, test_proba, cm):
 
 
 def save_model(model, threshold, file):
-    # the threshold is saved together with the model, so predict.py uses the same cut-off
+    
     joblib.dump({"model": model, "threshold": threshold}, os.path.join(MODEL_FOLDER, file))
     print("Model saved:", os.path.join(MODEL_FOLDER, file))
 
-
-# ------------------------------------------------------------
-# Comparison table
-# ------------------------------------------------------------
-MODEL_ORDER = ["Simple Logistic Regression", "Logistic Regression", "Logistic Regression (tuned)"]
+MODEL_ORDER = ["Simple Logistic Regression", "Logistic Regression", "Logistic Regression (tuned)",
+               "KNN", "Naive Bayes", "SVM", "Decision Tree", "Random Forest", "Extra Trees",
+               "Bagging", "AdaBoost", "Gradient Boosting", "XGBoost", "LightGBM"]
 
 
 def show_results():

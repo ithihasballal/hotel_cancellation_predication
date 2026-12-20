@@ -1,0 +1,15 @@
+Model,Advantage,Disadvantage
+Simple Logistic Regression,Very easy to explain (one weight),"Uses only lead_time, underfits"
+Logistic Regression,"Easy to explain (weights, odds ratios), fast",Only straight-line effects on log-odds
+Logistic Regression (tuned),L1 removed 52 useless weights,Same limits as logistic regression
+KNN,"No training, easy idea","Slow predictions, suffers with many one-hot columns"
+Naive Bayes,"Very fast, needs little data","Assumes independent features, weakest here"
+SVM,Strong boundary with kernels,"Training time grows with rows^2, used only 10k rows"
+Decision Tree,Easy to visualise as rules,"Unstable, overfits without limits"
+Random Forest,"Strong and stable, little tuning","Large model, less precise than boosting"
+Extra Trees,"Fast, very random = low variance",Weaker CV when training data is small
+Bagging,Fewest false alarms,Slow (uses many columns per tree)
+AdaBoost,Simple boosting idea,"Chases noisy bookings, weakest tree ensemble"
+Gradient Boosting,"Accurate, learns from errors",Slow (one CPU core)
+XGBoost,"Best CV and test ROC-AUC, regularized, fast","Many settings, needs SHAP to explain"
+LightGBM,"Very fast, nearly as good as XGBoost",Leaf-wise trees can overfit
